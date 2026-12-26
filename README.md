@@ -63,10 +63,10 @@ After the first login the Home Assistant credentials are stored inside the `~/.c
 Run this command to download and install the latest **.deb** (arm64 or x64) release.
 It will also create a systemd user file for auto-startup and will guide you through the setup process:
 ```bash
-bash <(wget -qO- https://raw.githubusercontent.com/leukipp/touchkio/main/install.sh)
+bash <(wget -qO- https://raw.githubusercontent.com/TRoush61/touchkio/main/install.sh)
 ```
 Make sure that you run this with your **standard user** and not with root (sudo).
-If you are paranoid, or smart, or both, have a look into the [install.sh](https://github.com/leukipp/touchkio/blob/main/install.sh) script before executing external code on your machine.
+If you are paranoid, or smart, or both, have a look into the [install.sh](https://github.com/TRoush61/touchkio/blob/main/install.sh) script before executing external code on your machine.
 
 The systemd **user service** is enabled by default and the kiosk application should start automatically the next time you boot.
 If you need manual control use:
@@ -78,8 +78,8 @@ systemctl --user start|stop|status|restart touchkio.service
 
 #### Option 2 - The standard way
 When connected via SSH, it's necessary to export the display variables first, as outlined in the [development](https://github.com/leukipp/touchkio?tab=readme-ov-file#development) section.
-The [install.sh](https://github.com/leukipp/touchkio/blob/main/install.sh) script mentioned above performs the following tasks (and you just have to do it manually):
-- [Download](https://github.com/leukipp/touchkio/releases/latest) the latest version file that is suitable for your architecture (arm64 or x64).
+The [install.sh](https://github.com/TRoush61/touchkio/blob/main/install.sh) script mentioned above performs the following tasks (and you just have to do it manually):
+- [Download](https://github.com/TRoush61/touchkio/releases/latest) the latest version file that is suitable for your architecture (arm64 or x64).
   - Debian (**deb**): Open a terminal and execute the following command to install the application, e.g: `sudo apt install ./touchkio_1.x.x_arm64.deb && touchkio --setup`
   - Others (**zip**): Extract the archive and run the binary, e.g: `unzip touchkio-linux-x64-1.x.x.zip && cd touchkio-linux-x64 && ./touchkio --setup`
 - If you just want to load a Home Assistant dashboard without further control you are good to go, e.g: `touchkio --web-url=https://demo.home-assistant.io`
@@ -101,11 +101,15 @@ yarn build
 #### Update
 If you have already installed TouchKio and want to upgrade to the latest version, simply install the newer version over the existing one.
 
-The [install.sh](https://github.com/leukipp/touchkio/blob/main/install.sh) script can also be run to update an existing installation to the **latest version**.
+The [install.sh](https://github.com/TRoush61/touchkio/blob/main/install.sh) script can also be run to update an existing installation to the **latest version**.
 The setup procedure can be skipped to use the existing default arguments from the configuration file:
 ```bash
-bash <(wget -qO- https://raw.githubusercontent.com/leukipp/touchkio/main/install.sh) update
+bash <(wget -qO- https://raw.githubusercontent.com/TRoush61/touchkio/main/install.sh) update
 ```
+
+#### Fork releases
+This fork installs and updates from its own releases, configured by `repository` in [package.json](package.json) and the releases url in [install.sh](install.sh).
+To publish a new version, increase `version` in `package.json` (`<upstream version>-usb.<n>`, e.g. `1.6.0-usb.2`), merge it into `main` and run the **Release** workflow (or push a matching `v*` tag).
 
 ## Configuration
 Running `touchkio --setup` will prompt you to enter arguments that will be used when the application starts without any specified arguments.
@@ -163,7 +167,7 @@ touchkio --web-url=http://192.168.1.42:8123 --mqtt-url=mqtt://192.168.1.42:1883 
 To control USB hub port power through Home Assistant (e.g. on a Raspberry Pi), configure the following optional arguments:
 | Name                            | Default | Description                                                                                      |
 | ------------------------------- | ------- | ------------------------------------------------------------------------------------------------ |
-| `--usb-power-location`          | `1-1`   | Comma-separated hub locations for `uhubctl -l` (e.g. `1-1` or `1-1,2-1`)                         |
+| `--usb-power-location`          | -       | Comma-separated hub locations for `uhubctl -l` (e.g. `1-1` or `1-1,2-1`). Empty = disabled       |
 | `--usb-power-ports` (Optional)  | -       | Comma/range port list for `uhubctl -p` (e.g. `1`, `1,3`, `1-4`). Empty = all ports on each hub  |
 | `--usb-power-sudo` (Optional)   | `false` | Run `uhubctl` via `sudo` (`true`) or as the kiosk user (`false`, requires udev rules)            |
 

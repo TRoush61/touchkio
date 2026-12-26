@@ -73,14 +73,14 @@ const initApp = async () => {
   APP.config = app.getPath("userData");
 
   // Set additional update infos
-  APP.homepage = `https://github.com/${packageJson.author}/${packageJson.name}`;
+  APP.homepage = `https://github.com/${packageJson.repository}`;
   APP.releases = {
-    url: `https://api.github.com/repos/${packageJson.author}/${packageJson.name}/releases`,
+    url: `https://api.github.com/repos/${packageJson.repository}/releases`,
     latest: null,
   };
-  APP.issues = `https://github.com/${packageJson.author}/${packageJson.name}/issues`;
+  APP.issues = `https://github.com/${packageJson.repository}/issues`;
   APP.scripts = {
-    install: `https://raw.githubusercontent.com/${packageJson.author}/${packageJson.name}/main/install.sh`,
+    install: `https://raw.githubusercontent.com/${packageJson.repository}/main/install.sh`,
   };
 
   // Set additional build infos

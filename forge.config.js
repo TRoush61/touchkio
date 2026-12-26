@@ -2,6 +2,7 @@ const fs = require("fs");
 const jszip = require("jszip");
 const crypto = require("crypto");
 const path = require("path");
+const [owner, name] = require("./package.json").repository.split("/");
 
 const date = new Date().toISOString();
 
@@ -43,8 +44,8 @@ module.exports = {
       name: "@electron-forge/publisher-github",
       config: {
         repository: {
-          owner: "leukipp",
-          name: "touchkio",
+          owner: owner,
+          name: name,
         },
         draft: true,
       },
