@@ -425,6 +425,9 @@ const promptArgs = async (proc, defaults) => {
   let ignore = [];
   try {
     for (const { key, question, fallback } of prompts) {
+      if (ignore.includes(key)) {
+        continue;
+      }
       if (key === "mqtt") {
         const prompt = `${question} (${fallback}): `;
         const answer = await read.question(prompt);
