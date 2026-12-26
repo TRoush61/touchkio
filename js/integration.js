@@ -648,6 +648,8 @@ const updateDisplay = async () => {
 
 /**
  * Initializes the USB power status and handles the execute logic.
+ *
+ * @returns {void}
  */
 const initUsbPower = () => {
   const root = `${INTEGRATION.root}/usb_power`;
@@ -685,12 +687,14 @@ const initUsbPower = () => {
 
 /**
  * Updates the USB power status via the mqtt connection.
+ *
+ * @returns {Promise<void>}
  */
 const updateUsbPower = async () => {
   if (ARGS.app_disable.includes("mqtt_usb_power")) {
     return;
   }
-  const status = hardware.getUsbPowerStatus();
+  const status = await hardware.getUsbPowerStatus();
   publishState("usb_power/power", status);
 };
 
@@ -1490,7 +1494,7 @@ const updatePackageUpgrades = async () => {
   if (ARGS.app_disable.includes("mqtt_package_upgrades")) {
     return;
   }
-  const packages = hardware.checkPackageUpgrades();
+  const packages = await hardware.checkPackageUpgrades();
   const upgrades = {
     packages: packages.map((pkg) => {
       const [name, version] = pkg.replace(/\s*\[.*?\]\s*/g, "").split(/\s+/, 2);
@@ -1559,7 +1563,7 @@ const initScreenshot = () => {
     unique_id: `${INTEGRATION.node}_screenshot`,
     image_topic: `${root}/state`,
     image_encoding: "b64",
-    content_type: "image/png",
+    content_type: "image/jpeg",
     entity_category: "diagnostic",
     icon: "mdi:image-area",
     device: INTEGRATION.device,

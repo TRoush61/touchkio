@@ -1603,15 +1603,16 @@ const captureView = async (wait) => {
     }
     const [size, max] = [image.getSize(), 800];
     const scale = Math.min(max / size.width, max / size.height, 1);
-    const png = (
+    const jpeg = (
       scale < 1
         ? image.resize({
             width: Math.max(1, Math.floor(size.width * scale)),
             height: Math.max(1, Math.floor(size.height * scale)),
+            quality: "good",
           })
         : image
-    ).toPNG();
-    const data = png.toString("base64");
+    ).toJPEG(80);
+    const data = jpeg.toString("base64");
     if (data && data !== WEBVIEW.tracker.screenshot.data) {
       WEBVIEW.tracker.screenshot.data = data;
       WEBVIEW.tracker.screenshot.changed = true;

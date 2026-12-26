@@ -153,7 +153,7 @@ const init = async () => {
     keyboardVisibilityInfo,
   );
   const usbPowerLabel = getUsbPowerCommandLabel();
-  const usbPower = `${getUsbPowerStatus()} (${usbPowerLabel})`;
+  const usbPower = `${await getUsbPowerStatus()} (${usbPowerLabel})`;
   const usbPowerInfo = HARDWARE.support.usbPower ? usbPower : none();
   console.info(
     `USB Power [${HARDWARE.support.usbPower ? HARDWARE.usb.power.locations.join(",") : none()}]:`,
@@ -206,7 +206,7 @@ const init = async () => {
   // Monitor USB power changes (5s)
   if (HARDWARE.support.usbPower) {
     interval(async () => {
-      const status = getUsbPowerStatus();
+      const status = await getUsbPowerStatus();
       if (status && status !== HARDWARE.usb.power.value.status) {
         HARDWARE.usb.power.value.status = status;
         console.info("Update USB Power Status:", status);
@@ -958,15 +958,17 @@ const logUsbPowerHint = () => {
 /**
  * Gets the USB hub power status using `uhubctl`.
  *
- * @returns {string|null} USB power status ON/OFF or null if unavailable.
+ * This function is polled and runs asynchronously to not block the user interface.
+ *
+ * @returns {Promise<string|null>} USB power status ON/OFF or null if unavailable.
  */
-const getUsbPowerStatus = () => {
+const getUsbPowerStatus = async () => {
   if (!HARDWARE.support.usbPower) {
     return null;
   }
   const statuses = [];
   for (const location of HARDWARE.usb.power.locations) {
-    const output = execSyncUhubctl(["-l", location]);
+    const output = await new Promise((resolve) => execAsyncUhubctl(["-l", location], resolve));
     if (!output) {
       return null;
     }
@@ -1351,13 +1353,17 @@ const setKeyboardVisibility = (visibility, callback = null) => {
 /**
  * Checks if system upgrades are available using `apt`.
  *
- * @returns {Array<string>} A list of packages that are available for upgrade.
+ * This function runs asynchronously, as `apt` can take several seconds and would block the user interface.
+ *
+ * @returns {Promise<Array<string>>} A list of packages that are available for upgrade.
  */
-const checkPackageUpgrades = () => {
+const checkPackageUpgrades = async () => {
   if (!commandExists("apt")) {
     return [];
   }
-  const output = execSyncCommand("apt", ["list", "--upgradable", "2>/dev/null"]);
+  const output = await new Promise((resolve) =>
+    execAsyncCommand("sh", ["-c", "apt list --upgradable 2>/dev/null"], resolve),
+  );
   const packages = (output || "").trim().split("\n");
   packages.shift();
   return packages;
